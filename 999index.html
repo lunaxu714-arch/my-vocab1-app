@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>泰语背词小程序</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f3f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #243250;
+    }
+
+    .page {
+      width: min(980px, 96vw);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      border: none;
+      background: #fff;
+      color: #425277;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(36, 50, 80, 0.06);
+    }
+
+    .icon-btn-yellow {
+      background: #fff5cc;
+      color: #8a6d00;
+    }
+
+    .title-wrap {
+      text-align: center;
+    }
+
+    .main-title {
+      margin: 0 0 2px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #243250;
+      line-height: 1.2;
+    }
+
+    .sub-title {
+      margin: 0;
+      font-size: 12px;
+      color: #6e7c97;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 10px 28px rgba(36, 50, 80, 0.06);
+      padding: 14px 16px;
+    }
+
+    .import-card {
+      flex: 0 0 auto;
+    }
+
+    .study-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #243250;
+    }
+
+    .mini-book-btn {
+      border: none;
+      background: #fff8dc;
+      color: #9a6b00;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .import-row, .plan-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .file-box {
+      flex: 1;
+      min-width: 180px;
+      background: #f8faff;
+      border: 2px solid #d8dfeb;
+      border-radius: 16px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #243250;
+    }
+
+    .file-box input[type="file"] {
+      font-size: 12px;
+      max-width: 190px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-upload { background: #3267e8; color: #fff; }
+    .btn-refresh { background: #e4e9f1; color: #243250; }
+    .btn-yellow { background: #fff5cc; color: #8a6d00; }
+    .btn-danger { background: #ffe3e3; color: #b42318; }
+    .btn-green { background: #dff4d0; color: #236b0a; }
+
+    .status-row {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .import-status {
+      font-size: 13px;
+      font-weight: 700;
+      color: #657493;
+    }
+
+    .import-note {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a0abc0;
+    }
+
+    .plan-row {
+      margin-top: 8px;
+    }
+
+    .plan-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .plan-box span {
+      font-size: 13px;
+      font-weight: 800;
+      color: #5d6c87;
+    }
+
+    .small-input {
+      width: 72px;
+      border: 2px solid #d8dfeb;
+      border-radius: 14px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .small-input:focus {
+      border-color: #c8b8f8;
+      box-shadow: 0 0 0 4px rgba(200, 184, 248, 0.16);
+    }
+
+    .study-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex: 0 0 auto;
+    }
+
+    .study-label {
+      font-size: 17px;
+      font-weight: 900;
+      color: #657493;
+    }
+
+    .level-pill {
+      background: #eef3ff;
+      color: #3267e8;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .main-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .word-area {
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    .main-word-wrap {
+      position: relative;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .main-word {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1.08;
+      font-weight: 900;
+      color: #39496d;
+      cursor: pointer;
+      word-break: break-word;
+      user-select: none;
+    }
+
+    .word-cover {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(20px, 4vw, 36px);
+      font-weight: 900;
+      border-radius: 20px;
+      padding: 8px;
+      word-break: break-word;
+    }
+
+    .cover-green {
+      background: rgba(219, 247, 190, 0.95);
+      color: #4d8f19;
+    }
+
+    .cover-red {
+      background: rgba(255, 205, 210, 0.96);
+      color: #c23a4b;
+    }
+
+    .word-tip {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a2aec3;
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tool-btn {
+      background: #efe8fb;
+      color: #5f4ea8;
+      border: none;
+      border-radius: 18px;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 11px 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tool-btn:hover { transform: translateY(-1px); }
+
+    .spell-input {
+      width: 100%;
+      border: 2px solid #d8dfeb;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #243250;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .spell-input::placeholder {
+      color: #b5bcc8;
+      font-weight: 700;
+    }
+
+    .spell-input:focus {
+      border-color: #c8b8f8;
+      box-shadow: 0 0 0 4px rgba(200, 184, 248, 0.18);
+    }
+
+    .judge-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .judge-btn {
+      border: none;
+      border-radius: 22px;
+      font-size: 20px;
+      font-weight: 900;
+      padding: 14px 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .judge-btn:hover { transform: translateY(-1px); }
+
+    .btn-know { background: #bedd9f; color: #1b6f08; }
+    .btn-remember { background: #fff3c4; color: #8a6d00; }
+    .btn-dont { background: #e9c2a4; color: #b35608; }
+
+    .helper {
+      margin-top: 10px;
+      text-align: center;
+      color: #6f7d98;
+      font-size: 13px;
+      line-height: 1.6;
+      font-weight: 800;
+    }
+
+    .empty-wrap {
+      text-align: center;
+      padding: 24px 10px;
+    }
+
+    .empty-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #39496d;
+      margin-bottom: 8px;
+    }
+
+    .empty-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: #7583a0;
+      line-height: 1.6;
+    }
+
+    .page-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f3f5f9;
+      z-index: 999;
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .memory-page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .memory-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .memory-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .memory-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #243250;
+    }
+
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+
+    .book-card {
+      background: linear-gradient(135deg, #fff7d8 0%, #ffeeb0 100%);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 22px rgba(150, 117, 0, 0.12);
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .book-cover {
+      font-size: 46px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .book-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: #7c5a00;
+      margin-bottom: 8px;
+      line-height: 1.4;
+      word-break: break-word;
+      text-align: center;
+    }
+
+    .book-meta {
+      font-size: 13px;
+      color: #6e5b1f;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .book-edit {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .book-edit input {
+      flex: 1;
+      border: 1px solid #e5d48d;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid #e5ebf5;
+      padding: 8px 6px;
+      text-align: left;
+    }
+
+    th {
+      background: #f7f9fd;
+      color: #44557a;
+      font-weight: 900;
+    }
+
+    .checkin-card {
+      display: none;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff 0%, #f8f3ff 100%);
+      border: 2px dashed #cab8ff;
+      border-radius: 22px;
+      padding: 16px 14px;
+      margin-top: 10px;
+    }
+
+    .checkin-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #3a4970;
+      margin-bottom: 6px;
+    }
+
+    .checkin-icon {
+      font-size: 34px;
+      margin: 6px 0;
+    }
+
+    .checkin-text {
+      font-size: 14px;
+      color: #6e7c97;
+      font-weight: 800;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .checkin-preview {
+      background: linear-gradient(135deg, #fff5f8 0%, #fff 100%);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .checkin-img-box {
+      text-align: center;
+      width: 100%;
+    }
+
+    .checkin-photo {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      object-fit: contain;
+    }
+
+    .checkin-emoji {
+      font-size: 70px;
+      margin-bottom: 10px;
+    }
+
+    .checkin-caption {
+      font-size: 16px;
+      font-weight: 900;
+      color: #9b4f6c;
+      line-height: 1.6;
+    }
+
+    .calendar-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .calendar-head {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+      font-weight: 900;
+      color: #6b5670;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-week {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #9aa0b3;
+      padding: 6px 0;
+    }
+
+    .calendar-day {
+      position: relative;
+      height: 42px;
+      border-radius: 14px;
+      background: #f8f9fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #5d6c87;
+    }
+
+    .calendar-day.empty {
+      background: transparent;
+    }
+
+    .heart-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .day-number {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        width: 100vw;
+        min-height: 100vh;
+      }
+
+      .main-word {
+        font-size: clamp(30px, 10vw, 46px);
+      }
+
+      .judge-btn {
+        font-size: 18px;
+        padding: 12px 6px;
+      }
+
+      .tool-btn {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" onclick="openDoneWords()">📚 已背完</button>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn icon-btn-yellow" onclick="openRememberedPage()">💛 已记住</button>
+        <button class="icon-btn" onclick="tryOpenCheckinPage()">✅ 打卡</button>
+      </div>
+    </div>
+
+    <div class="title-wrap">
+      <h1 class="main-title">泰语背词小程序</h1>
+      <p class="sub-title">Excel 导入 + 录音 + 严格拼写测试 + 艾宾浩斯复习</p>
+    </div>
+
+    <div class="card import-card">
+      <div class="section-head">
+        <div class="section-title">导入词汇</div>
+        <button class="mini-book-btn" onclick="openBooksPage()">📘 词汇本</button>
+      </div>
+
+      <div class="import-row">
+        <div class="file-box">
+          <input type="file" id="file" accept=".xlsx,.xls" />
+        </div>
+        <button class="btn btn-upload" onclick="uploadExcel()">上传</button>
+        <button class="btn btn-refresh" onclick="loadDailyPlan()">刷新</button>
+      </div>
+
+      <div class="status-row">
+        <div class="import-status" id="status">请选择 Excel 并上传，成功后会自动显示单词。</div>
+        <div class="import-note">表头建议：泰语 / 中文</div>
+      </div>
+
+      <div class="plan-row">
+        <div class="plan-box">
+          <span>今日新词</span>
+          <input id="dailyNew" class="small-input" type="number" min="1" value="10" />
+        </div>
+        <div class="plan-box">
+          <span>今日复习</span>
+          <input id="dailyReview" class="small-input" type="number" min="1" value="20" />
+        </div>
+        <button class="btn btn-refresh" onclick="loadDailyPlan()">应用计划</button>
+      </div>
+    </div>
+
+    <div class="card study-card">
+      <div class="study-top">
+        <div class="study-label">当前学习</div>
+        <div class="level-pill" id="levelText">记忆等级：1/10</div>
+      </div>
+
+      <div class="main-area" id="mainArea">
+        <div class="empty-wrap">
+          <div class="empty-title">目前没有可复习的单词</div>
+          <div class="empty-sub">你可以先导入 Excel，或者点击上方刷新查看。</div>
+        </div>
+      </div>
+
+      <div id="checkinCard" class="checkin-card">
+        <div class="checkin-title">今日任务完成 ✅</div>
+        <div class="checkin-icon">📘✨</div>
+        <div class="checkin-text" id="checkinText">
+          你今天已经完成背词任务，可以截图、打印或保存后分享。
+        </div>
+        <button class="btn btn-upload" onclick="window.print()">打印 / 保存分享</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已背完 -->
+  <div id="doneModal" class="page-mask">
+    <div class="memory-page">
+      <div class="memory-top">
+        <div class="memory-title">已背完词汇</div>
+        <div class="memory-actions">
+          <button class="btn btn-green" onclick="reviewDoneWordsAgain()">重新复习当前已背完词汇</button>
+          <button class="btn btn-upload" onclick="exportDoneWords()">导出 Excel</button>
+          <button class="btn btn-refresh" onclick="closeDoneWords()">关闭</button>
+        </div>
+      </div>
+      <div id="doneTableArea">加载中...</div>
+    </div>
+  </div>
+
+  <!-- 已记住 -->
+  <div id="rememberedPage" class="page-mask">
+    <div class="memory-page">
+      <div class="memory-top">
+        <div class="memory-title">已记住单词</div>
+        <div class="memory-actions">
+          <button class="btn btn-danger" onclick="releaseRememberedWords()">释放已记住单词</button>
+          <button class="btn btn-upload" onclick="exportRememberedExcel()">导出 Excel</button>
+          <button class="btn btn-yellow" onclick="exportRememberedPdf()">导出 PDF</button>
+          <button class="btn btn-refresh" onclick="closeRememberedPage()">返回</button>
+        </div>
+      </div>
+      <div id="rememberedTableArea">加载中...</div>
+    </div>
+  </div>
+
+  <!-- 词汇本 -->
+  <div id="booksPage" class="page-mask">
+    <div class="memory-page">
+      <div class="memory-top">
+        <div class="memory-title">词汇本</div>
+        <div class="memory-actions">
+          <button class="btn btn-refresh" onclick="closeBooksPage()">返回</button>
+        </div>
+      </div>
+      <div id="booksArea">加载中...</div>
+    </div>
+  </div>
+
+  <!-- 打卡页 -->
+  <div id="checkinPage" class="page-mask">
+    <div class="memory-page">
+      <div class="memory-top">
+        <div class="memory-title">今日打卡</div>
+        <div class="memory-actions">
+          <button class="btn btn-yellow" onclick="changeCheckinImage()">换一张</button>
+          <button class="btn btn-upload" onclick="submitCheckin()">立即打卡</button>
+          <button class="btn btn-refresh" onclick="closeCheckinPage()">返回</button>
+        </div>
+      </div>
+
+      <div class="checkin-preview" id="checkinPreview"></div>
+
+      <div class="calendar-box">
+        <div class="calendar-head" id="calendarTitle">本月打卡日历</div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 手机上使用时，把这里改成你的服务器地址，例如：
+    // const API_BASE = 'https://your-domain.com'
+    const API_BASE = 'http://localhost:3000'
+
+    let currentWord = null
+    let showChinese = false
+    let dailyWords = []
+    let userLevel = 1
+    let spellingMode = false
+    let spellingAttempts = 0
+    let checkinDates = []
+    let currentCheckinImageIndex = 0
+
+    // ========= 你以后加图片只改这里 =========
+    const checkinImages = [
+      { type: 'image', src: 'checkin-images/1.png', text: '今日打卡成功' },
+      { type: 'image', src: 'checkin-images/2.png', text: '坚持就是胜利' },
+      { type: 'image', src: 'checkin-images/3.png', text: '今天也完成啦' },
+      { type: 'image', src: 'checkin-images/4.png', text: '继续加油' }
+    ]
+
+    function setStatus(text, isError = false) {
+      const el = document.getElementById('status')
+      el.textContent = text
+      el.style.color = isError ? '#d14343' : '#657493'
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;')
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5)
+    }
+
+    function renderEmpty() {
+      document.getElementById('mainArea').innerHTML = `
+        <div class="empty-wrap">
+          <div class="empty-title">目前没有可复习的单词</div>
+          <div class="empty-sub">你可以先导入 Excel，或者点击上方刷新查看。</div>
+        </div>
+      `
+    }
+
+    function updateLevelText() {
+      document.getElementById('levelText').textContent = `记忆等级：${userLevel}/10`
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/stats`)
+        const data = await res.json()
+        userLevel = data.userLevel || 1
+        updateLevelText()
+      } catch (error) {
+        console.error(error)
+      }
+    }
+
+    function getHeartString(count = 6) {
+      return '💚 '.repeat(count).trim()
+    }
+
+    function getPinkHeartString(count = 6) {
+      return '💗 '.repeat(count).trim()
+    }
+
+    function renderWord(word) {
+      const displayText = showChinese ? (word.chinese || '') : (word.thai || '')
+      const tipText = showChinese ? '点击词汇可切回泰语' : '点击词汇可查看中文'
+
+      document.getElementById('mainArea').innerHTML = `
+        <div class="word-area">
+          <div class="main-word-wrap">
+            <div class="main-word" onclick="toggleMeaning()">${escapeHtml(displayText)}</div>
+            <div id="wordCover" class="word-cover cover-green">${getHeartString()}</div>
+          </div>
+
+          <div class="word-tip">${tipText}</div>
+
+          <div class="tool-row">
+            <button class="tool-btn" onclick="playAudio()">🔊 播放</button>
+            <button class="tool-btn" onclick="recordAudio()">🎤 录音</button>
+            <button class="tool-btn" onclick="startSpellingTest()">✍️ 拼写测试</button>
+          </div>
+
+          <input
+            id="spellInput"
+            class="spell-input"
+            placeholder="请输入泰语，必须完全正确"
+            autocomplete="off"
+          />
+
+          <div class="judge-row">
+            <button class="judge-btn btn-know" onclick="reviewWord('know')">认识</button>
+            <button class="judge-btn btn-remember" onclick="reviewWord('remember')">已记住</button>
+            <button class="judge-btn btn-dont" onclick="reviewWord('dont')">不认识</button>
+          </div>
+
+          <div class="helper">
+            点击中间词汇可在泰语 / 中文之间切换。<br />
+            拼写测试开启后，单词会先被爱心完全遮住。
+          </div>
+        </div>
+      `
+    }
+
+    function toggleMeaning() {
+      if (!currentWord || spellingMode) return
+      showChinese = !showChinese
+      renderWord(currentWord)
+    }
+
+    async function uploadExcel() {
+      const file = document.getElementById('file').files[0]
+      if (!file) {
+        alert('请先选择 Excel 文件')
+        return
+      }
+
+      try {
+        const fd = new FormData()
+        fd.append('file', file)
+
+        setStatus('正在导入...')
+        const res = await fetch(`${API_BASE}/import`, {
+          method: 'POST',
+          body: fd
+        })
+
+        const result = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          throw new Error(result.error || '导入失败')
+        }
+
+        setStatus(`导入成功，共 ${result.count || 0} 个词`)
+        await loadDailyPlan()
+        await loadStats()
+      } catch (error) {
+        setStatus(`导入失败：${error.message}`, true)
+        console.error(error)
+        alert('导入失败，请检查后端和 Excel 文件。')
+      }
+    }
+
+    async function loadDailyPlan() {
+      try {
+        const newCount = Number(document.getElementById('dailyNew').value || 10)
+        const reviewCount = Number(document.getElementById('dailyReview').value || 20)
+
+        const res = await fetch(`${API_BASE}/daily-plan?newCount=${newCount}&reviewCount=${reviewCount}`)
+        const data = await res.json()
+
+        if (!Array.isArray(data) || data.length === 0) {
+          dailyWords = []
+          currentWord = null
+          showChinese = false
+          renderEmpty()
+          setStatus('没有读取到今日学习单词。')
+          await loadStats()
+          return
+        }
+
+        dailyWords = shuffle(data)
+        currentWord = dailyWords[0]
+        showChinese = false
+        spellingMode = false
+        spellingAttempts = 0
+        renderWord(currentWord)
+        setStatus(`今日计划已加载，共 ${dailyWords.length} 个单词（乱序）`)
+        await loadStats()
+      } catch (error) {
+        dailyWords = []
+        currentWord = null
+        showChinese = false
+        renderEmpty()
+        setStatus('后端未启动或无法连接。', true)
+        console.error(error)
+      }
+    }
+
+    async function reviewWord(action) {
+      if (!currentWord) {
+        alert('当前没有单词可学习')
+        return
+      }
+
+      try {
+        const currentId = currentWord.id
+
+        await fetch(`${API_BASE}/review`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: currentId,
+            action
+          })
+        })
+
+        if (action === 'dont') {
+          const requeueWord = { ...currentWord, status: 'reviewing' }
+          dailyWords = dailyWords.filter(item => item.id !== currentId)
+          dailyWords.push(requeueWord)
+          dailyWords = shuffle(dailyWords)
+        } else {
+          dailyWords = dailyWords.filter(item => item.id !== currentId)
+        }
+
+        spellingMode = false
+        spellingAttempts = 0
+
+        if (dailyWords.length === 0) {
+          currentWord = null
+          renderEmpty()
+          setStatus('今日任务已完成')
+          showCheckinCard()
+          await loadStats()
+          return
+        }
+
+        currentWord = dailyWords[0]
+        showChinese = false
+        renderWord(currentWord)
+        await loadStats()
+      } catch (error) {
+        console.error(error)
+        alert('提交学习结果失败')
+      }
+    }
+
+    function startSpellingTest() {
+      if (!currentWord) {
+        alert('当前没有单词')
+        return
+      }
+
+      spellingMode = true
+      spellingAttempts = 0
+
+      const cover = document.getElementById('wordCover')
+      if (cover) {
+        cover.className = 'word-cover cover-green'
+        cover.textContent = getHeartString()
+        cover.style.display = 'flex'
+      }
+
+      const input = document.getElementById('spellInput')
+      if (input) {
+        input.value = ''
+        input.focus()
+      }
+    }
+
+    function checkSpelling() {
+      if (!currentWord) {
+        alert('当前没有单词')
+        return
+      }
+
+      if (!spellingMode) {
+        alert('请先点击“拼写测试”')
+        return
+      }
+
+      const input = document.getElementById('spellInput')
+      const value = input ? input.value.trim() : ''
+      const cover = document.getElementById('wordCover')
+
+      if (value === currentWord.thai) {
+        spellingMode = false
+        spellingAttempts = 0
+        if (cover) cover.style.display = 'none'
+        alert('拼写正确')
+        return
+      }
+
+      spellingAttempts += 1
+
+      if (spellingAttempts === 1) {
+        if (cover) {
+          cover.className = 'word-cover cover-red'
+          cover.textContent = getPinkHeartString()
+          cover.style.display = 'flex'
+        }
+        alert('第一次拼写失败，再试一次')
+        return
+      }
+
+      spellingMode = false
+      spellingAttempts = 0
+      if (cover) {
+        cover.style.display = 'none'
+      }
+      alert(`第二次也没成功，正确词汇是：${currentWord.thai}`)
+    }
+
+    function playAudio() {
+      if (!currentWord) {
+        alert('当前没有单词')
+        return
+      }
+
+      if (!currentWord.audio) {
+        alert('这个单词还没有录音')
+        return
+      }
+
+      const audio = new Audio(`${API_BASE}/${currentWord.audio}`)
+      audio.play().catch(err => {
+        console.error(err)
+        alert('播放失败，请检查录音文件')
+      })
+    }
+
+    async function recordAudio() {
+      if (!currentWord) {
+        alert('当前没有单词，无法录音')
+        return
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        const recorder = new MediaRecorder(stream)
+        const chunks = []
+
+        setStatus(`正在为“${currentWord.thai}”录音，10秒后自动结束...`)
+
+        recorder.ondataavailable = e => {
+          chunks.push(e.data)
+        }
+
+        recorder.onstop = async () => {
+          try {
+            const blob = new Blob(chunks, { type: 'audio/webm' })
+            const fd = new FormData()
+            fd.append('file', blob, `${currentWord.id}.webm`)
+            fd.append('id', currentWord.id)
+
+            const res = await fetch(`${API_BASE}/upload-audio`, {
+              method: 'POST',
+              body: fd
+            })
+
+            const result = await res.json().catch(() => ({}))
+            if (!res.ok) {
+              throw new Error(result.error || '录音上传失败')
+            }
+
+            setStatus(`“${currentWord.thai}”录音已保存`)
+          } catch (error) {
+            setStatus('录音上传失败', true)
+            console.error(error)
+            alert('录音上传失败')
+          } finally {
+            stream.getTracks().forEach(track => track.stop())
+          }
+        }
+
+        recorder.start()
+        setTimeout(() => recorder.stop(), 10000)
+      } catch (error) {
+        console.error(error)
+        setStatus('录音失败，请允许浏览器使用麦克风。', true)
+        alert('录音失败，请检查麦克风权限')
+      }
+    }
+
+    async function openDoneWords() {
+      document.getElementById('doneModal').style.display = 'block'
+      try {
+        const res = await fetch(`${API_BASE}/done-words`)
+        const data = await res.json()
+
+        if (!data.length) {
+          document.getElementById('doneTableArea').innerHTML = '还没有已背完词汇'
+          return
+        }
+
+        const rows = data.map(item => `
+          <tr>
+            <td>${escapeHtml(item.thai)}</td>
+            <td>${escapeHtml(item.chinese)}</td>
+            <td>${item.memory_strength ?? 0}</td>
+            <td>${item.audio ? '有' : '无'}</td>
+            <td>${escapeHtml(item.learned_at || '')}</td>
+          </tr>
+        `).join('')
+
+        document.getElementById('doneTableArea').innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>泰语</th>
+                <th>中文</th>
+                <th>记忆强度</th>
+                <th>录音</th>
+                <th>背完时间</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `
+      } catch (error) {
+        console.error(error)
+        document.getElementById('doneTableArea').innerHTML = '加载失败'
+      }
+    }
+
+    function closeDoneWords() {
+      document.getElementById('doneModal').style.display = 'none'
+    }
+
+    function exportDoneWords() {
+      window.open(`${API_BASE}/export-done`, '_blank')
+    }
+
+    async function reviewDoneWordsAgain() {
+      try {
+        const res = await fetch(`${API_BASE}/done-words/review-again`, {
+          method: 'POST'
+        })
+        const data = await res.json()
+
+        if (!res.ok) {
+          throw new Error(data.error || '转入复习失败')
+        }
+
+        if (!data.rows || !data.rows.length) {
+          alert('当前没有可转入复习的已背完词汇')
+          return
+        }
+
+        dailyWords = shuffle([...dailyWords, ...data.rows])
+        if (!currentWord && dailyWords.length) {
+          currentWord = dailyWords[0]
+          renderWord(currentWord)
+        }
+
+        const reviewInput = document.getElementById('dailyReview')
+        reviewInput.value = Number(reviewInput.value || 20) + data.rows.length
+
+        alert(`已将 ${data.rows.length} 个已背完词汇转入复习`)
+        closeDoneWords()
+      } catch (error) {
+        console.error(error)
+        alert('转入复习失败')
+      }
+    }
+
+    async function openRememberedPage() {
+      document.getElementById('rememberedPage').style.display = 'block'
+      try {
+        const res = await fetch(`${API_BASE}/remembered-words`)
+        const data = await res.json()
+
+        if (!data.length) {
+          document.getElementById('rememberedTableArea').innerHTML = '还没有已记住单词'
+          return
+        }
+
+        const rows = data.map(item => `
+          <tr>
+            <td>${escapeHtml(item.thai)}</td>
+            <td>${escapeHtml(item.chinese)}</td>
+            <td>${item.memory_strength ?? 0}</td>
+            <td>${item.audio ? '有' : '无'}</td>
+            <td>${escapeHtml(item.learned_at || '')}</td>
+          </tr>
+        `).join('')
+
+        document.getElementById('rememberedTableArea').innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>泰语</th>
+                <th>中文</th>
+                <th>记忆强度</th>
+                <th>录音</th>
+                <th>记住时间</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `
+      } catch (error) {
+        console.error(error)
+        document.getElementById('rememberedTableArea').innerHTML = '加载失败'
+      }
+    }
+
+    function closeRememberedPage() {
+      document.getElementById('rememberedPage').style.display = 'none'
+    }
+
+    async function releaseRememberedWords() {
+      if (!confirm('确定要释放已记住单词吗？释放后会重新回到背词学习里。')) return
+
+      try {
+        const res = await fetch(`${API_BASE}/release-remembered`, {
+          method: 'POST'
+        })
+
+        const result = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          throw new Error(result.error || '释放失败')
+        }
+
+        alert('已记住单词已释放回学习池')
+        closeRememberedPage()
+        await loadDailyPlan()
+      } catch (error) {
+        console.error(error)
+        alert('释放失败')
+      }
+    }
+
+    function exportRememberedExcel() {
+      window.open(`${API_BASE}/export-remembered-excel`, '_blank')
+    }
+
+    function exportRememberedPdf() {
+      window.open(`${API_BASE}/export-remembered-pdf`, '_blank')
+    }
+
+    async function openBooksPage() {
+      document.getElementById('booksPage').style.display = 'block'
+      try {
+        const res = await fetch(`${API_BASE}/imports`)
+        const data = await res.json()
+
+        if (!data.length) {
+          document.getElementById('booksArea').innerHTML = '还没有导入过词汇本'
+          return
+        }
+
+        document.getElementById('booksArea').innerHTML = `
+          <div class="book-grid">
+            ${data.map(item => `
+              <div class="book-card">
+                <div>
+                  <div class="book-cover">📘</div>
+                  <div class="book-name">${escapeHtml(item.book_name)}</div>
+                  <div class="book-meta">
+                    文件名：${escapeHtml(item.file_name)}<br>
+                    单词数：${item.word_count || 0}<br>
+                    导入时间：${escapeHtml(item.imported_at || '')}
+                  </div>
+                </div>
+
+                <div class="book-edit">
+                  <input id="bookName_${item.id}" value="${escapeHtml(item.book_name)}" />
+                  <button class="btn btn-refresh" onclick="renameBook(${item.id})">保存</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `
+      } catch (error) {
+        console.error(error)
+        document.getElementById('booksArea').innerHTML = '加载失败'
+      }
+    }
+
+    function closeBooksPage() {
+      document.getElementById('booksPage').style.display = 'none'
+    }
+
+    async function renameBook(id) {
+      const input = document.getElementById(`bookName_${id}`)
+      const bookName = input.value.trim()
+
+      if (!bookName) {
+        alert('书名不能为空')
+        return
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/imports/${id}/rename`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bookName })
+        })
+
+        const result = await res.json().catch(() => ({}))
+        if (!res.ok) {
+          throw new Error(result.error || '保存失败')
+        }
+
+        alert('书名已保存')
+        openBooksPage()
+      } catch (error) {
+        console.error(error)
+        alert('保存失败')
+      }
+    }
+
+    async function tryOpenCheckinPage() {
+      if (currentWord || dailyWords.length > 0) {
+        alert('当前学习词汇还没有全部背完，暂时不能打卡')
+        return
+      }
+
+      document.getElementById('checkinPage').style.display = 'block'
+      await loadCheckins()
+      renderCheckinPreview()
+      renderCalendar()
+    }
+
+    function closeCheckinPage() {
+      document.getElementById('checkinPage').style.display = 'none'
+    }
+
+    function changeCheckinImage() {
+      currentCheckinImageIndex = (currentCheckinImageIndex + 1) % checkinImages.length
+      renderCheckinPreview()
+    }
+
+    function renderCheckinPreview() {
+      const box = document.getElementById('checkinPreview')
+      const item = checkinImages[currentCheckinImageIndex]
+
+      if (!item) {
+        box.innerHTML = `
+          <div class="checkin-img-box">
+            <div class="checkin-emoji">🌸</div>
+            <div class="checkin-caption">请先添加打卡图片</div>
+          </div>
+        `
+        return
+      }
+
+      if (item.type === 'image') {
+        box.innerHTML = `
+          <div class="checkin-img-box">
+            <img class="checkin-photo" src="${item.src}" alt="打卡图" />
+            <div class="checkin-caption">${item.text || ''}</div>
+          </div>
+        `
+      } else {
+        box.innerHTML = `
+          <div class="checkin-img-box">
+            <div class="checkin-emoji">${item.icon || '🌸'}</div>
+            <div class="checkin-caption">${item.text || ''}</div>
+          </div>
+        `
+      }
+    }
+
+    async function submitCheckin() {
+      try {
+        const res = await fetch(`${API_BASE}/checkin`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageIndex: currentCheckinImageIndex })
+        })
+
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || '打卡失败')
+
+        alert('打卡成功')
+        await loadCheckins()
+        renderCalendar()
+      } catch (error) {
+        console.error(error)
+        alert('打卡失败')
+      }
+    }
+
+    async function loadCheckins() {
+      try {
+        const res = await fetch(`${API_BASE}/checkins`)
+        checkinDates = await res.json()
+      } catch (error) {
+        console.error(error)
+        checkinDates = []
+      }
+    }
+
+    function renderCalendar() {
+      const title = document.getElementById('calendarTitle')
+      const grid = document.getElementById('calendarGrid')
+
+      const now = new Date()
+      const year = now.getFullYear()
+      const month = now.getMonth()
+
+      title.textContent = `${year}年 ${month + 1}月 打卡日历`
+
+      const firstDay = new Date(year, month, 1).getDay()
+      const daysInMonth = new Date(year, month + 1, 0).getDate()
+      const checkedSet = new Set(checkinDates.map(i => i.checkin_date))
+
+      const weeks = ['日', '一', '二', '三', '四', '五', '六']
+      let html = weeks.map(w => `<div class="calendar-week">${w}</div>`).join('')
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="calendar-day empty"></div>`
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+        const checked = checkedSet.has(dateStr)
+
+        html += `
+          <div class="calendar-day">
+            ${checked ? `<div class="heart-overlay">💗</div>` : ''}
+            <div class="day-number">${d}</div>
+          </div>
+        `
+      }
+
+      grid.innerHTML = html
+    }
+
+    function showCheckinCard() {
+      const card = document.getElementById('checkinCard')
+      const text = document.getElementById('checkinText')
+      card.style.display = 'block'
+      text.textContent = '你今天已经完成背词任务，可以截图、打印或保存后分享。'
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const active = document.activeElement
+        if (active && active.id === 'spellInput') {
+          checkSpelling()
+        }
+      }
+    })
+
+    async function init() {
+      await loadStats()
+      await loadDailyPlan()
+      await loadCheckins()
+    }
+
+    init()
+  </script>
+</body>
+</html>

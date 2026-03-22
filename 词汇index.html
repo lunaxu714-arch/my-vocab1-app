@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>背单词</title>
+</head>
+
+<body style="text-align:center;font-size:30px;">
+
+<h3>导入Excel</h3>
+<input type="file" id="file">
+<button onclick="upload()">上传</button>
+<hr>
+
+<h2 id="word">加载中...</h2>
+
+<button onclick="play()">🔊</button>
+<button onclick="record()">🎤</button>
+
+<br><br>
+
+<input id="input" placeholder="输入泰语">
+<button onclick="check()">提交</button>
+
+<br><br>
+
+<button onclick="know()">✔ 认识</button>
+<button onclick="dont()">✖ 不认识</button>
+
+<script>
+let current
+
+async function load() {
+  const res = await fetch('http://localhost:3000/words')
+  const data = await res.json()
+  current = data[0]
+  document.getElementById('word').innerText = current?.thai || "没有数据"
+}
+
+load()
+
+function know(){
+  fetch('http://localhost:3000/review',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:current.id,correct:true})
+  }).then(load)
+}
+
+function dont(){
+  fetch('http://localhost:3000/review',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:current.id,correct:false})
+  }).then(load)
+}
+
+function check(){
+  const val = document.getElementById('input').value
+  if(val === current.thai){
+    alert('正确')
+    know()
+  }else{
+    alert('错误，正确是：'+current.thai)
+    dont()
+  }
+}
+
+function play(){
+  if(current?.audio){
+    new Audio('http://localhost:3000/'+current.audio).play()
+  }
+}
+
+async function record(){
+  const stream = await navigator.mediaDevices.getUserMedia({audio:true})
+  const rec = new MediaRecorder(stream)
+  let data=[]
+
+  rec.ondataavailable=e=>data.push(e.data)
+  rec.onstop=async ()=>{
+    const blob=new Blob(data)
+    const fd=new FormData()
+    fd.append('file',blob)
+
+    await fetch('http://localhost:3000/upload-audio',{
+      method:'POST',
+      body:fd
+    })
+
+    alert('录音完成')
+  }
+
+  rec.start()
+  setTimeout(()=>rec.stop(),10000)
+}
+
+async function upload(){
+  const file = document.getElementById('file').files[0]
+  const fd = new FormData()
+  fd.append('file', file)
+
+  await fetch('http://localhost:3000/import', {
+    method:'POST',
+    body:fd
+  })
+
+  alert('导入成功！')
+  load()
+}
+</script>
+
+</body>
+</html>

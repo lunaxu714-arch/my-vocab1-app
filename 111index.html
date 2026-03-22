@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>背词</title>
+<style>
+body{font-family:Arial;text-align:center;background:#f3f5f9}
+.word{font-size:40px;margin:30px;cursor:pointer}
+.btn{padding:10px;margin:5px;border-radius:10px}
+.purple{background:#f3edff}
+.green{background:#b7e3a1}
+.orange{background:#e9c3a5}
+</style>
+</head>
+
+<body>
+
+<h2>📘 背词</h2>
+
+<input type="file" id="file">
+<button onclick="upload()">上传</button>
+<button onclick="load()">刷新</button>
+
+<h1 class="word" onclick="toggle()" id="word">...</h1>
+
+<button class="btn purple" onclick="play()">🔊</button>
+<button class="btn purple" onclick="record()">🎤</button>
+
+<br>
+
+<input id="input">
+<button class="btn purple" onclick="check()">拼写</button>
+
+<br>
+
+<button class="btn green" onclick="review(true)">认识</button>
+<button class="btn orange" onclick="review(false)">不认识</button>
+
+<br><br>
+
+<button onclick="done()">📚已背</button>
+<button onclick="plan()">📅今日任务</button>
+
+<div id="doneBox"></div>
+
+<script>
+let list=[],current=null,showChinese=false
+
+async function load(){
+  const res=await fetch('http://localhost:3000/words')
+  list=await res.json()
+  current=list[0]
+  showChinese=false
+  render()
+}
+
+function render(){
+  document.getElementById('word').innerText=
+    showChinese?current.chinese:current.thai
+}
+
+function toggle(){
+  showChinese=!showChinese
+  render()
+}
+
+async function upload(){
+  const file=document.getElementById('file').files[0]
+  const fd=new FormData()
+  fd.append('file',file)
+  await fetch('http://localhost:3000/import',{method:'POST',body:fd})
+  load()
+}
+
+function check(){
+  const val=document.getElementById('input').value
+  alert(val===current.thai?'对':'错:'+current.thai)
+}
+
+function review(c){
+  fetch('http://localhost:3000/review',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:current.id,correct:c})
+  }).then(load)
+}
+
+function play(){
+  if(current.audio)
+    new Audio('http://localhost:3000/'+current.audio).play()
+}
+
+async function record(){
+  const s=await navigator.mediaDevices.getUserMedia({audio:true})
+  const r=new MediaRecorder(s)
+  let d=[]
+  r.ondataavailable=e=>d.push(e.data)
+  r.onstop=async()=>{
+    const fd=new FormData()
+    fd.append('file',new Blob(d))
+    fd.append('id',current.id)
+    await fetch('http://localhost:3000/upload-audio',{method:'POST',body:fd})
+  }
+  r.start()
+  setTimeout(()=>r.stop(),5000)
+}
+
+async function done(){
+  const res=await fetch('http://localhost:3000/done-words')
+  const data=await res.json()
+
+  document.getElementById('doneBox').innerHTML=
+    data.map(i=>i.thai+'-'+i.chinese).join('<br>')
+}
+
+function plan(){
+  fetch('http://localhost:3000/daily-plan')
+  .then(r=>r.json())
+  .then(d=>{
+    list=d
+    current=d[0]
+    render()
+  })
+}
+
+load()
+</script>
+
+</body>
+</html>

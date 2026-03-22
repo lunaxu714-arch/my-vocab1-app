@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>泰语背词小程序</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f3f5f9;
+}
+
+.container{
+  width:420px;
+  margin:30px auto;
+}
+
+.header{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.header h1{
+  font-size:28px;
+  margin-bottom:5px;
+}
+
+.header p{
+  color:#6b7280;
+}
+
+.card{
+  background:white;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.05);
+}
+
+.upload{
+  display:flex;
+  gap:10px;
+}
+
+button{
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.primary{
+  background:#2563eb;
+  color:white;
+}
+
+.gray{
+  background:#e5e7eb;
+}
+
+.word{
+  text-align:center;
+  font-size:38px;
+  margin:30px 0;
+}
+
+.audio{
+  text-align:center;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  margin-top:10px;
+}
+
+.bottom{
+  display:flex;
+  gap:15px;
+  margin-top:20px;
+}
+
+.know{
+  flex:1;
+  background:#b7e3a1;
+  font-size:20px;
+}
+
+.dont{
+  flex:1;
+  background:#e9c3a5;
+  font-size:20px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>泰语背词小程序</h1>
+<p>Excel 导入 + 录音 + 严格拼写测试 + 艾宾浩斯复习</p>
+</div>
+
+<div class="card">
+<h3>导入词汇</h3>
+
+<div class="upload">
+<input type="file" id="file">
+<button class="primary" onclick="upload()">上传 Excel</button>
+<button class="gray" onclick="load()">刷新单词</button>
+</div>
+
+<p id="status">请先启动后端，再导入 Excel。</p>
+<p style="color:#9ca3af;">Excel 第一行表头必须是：泰语 / 中文</p>
+
+</div>
+
+<div class="card">
+
+<div style="display:flex;justify-content:space-between;">
+<div>当前学习</div>
+<div id="level">记忆等级：-</div>
+</div>
+
+<div id="word" class="word">正在加载单词...</div>
+
+<div class="audio">
+<button onclick="play()">🔊播放</button>
+<button onclick="record()">🎤录音</button>
+</div>
+
+<input id="input" placeholder="输入泰语">
+<button style="width:100%;" onclick="check()">拼写测试</button>
+
+<div class="bottom">
+<button class="know" onclick="review(true)">认识</button>
+<button class="dont" onclick="review(false)">不认识</button>
+</div>
+
+</div>
+
+</div>
+
+<script>
+let current = null
+
+async function load(){
+  try{
+    const res = await fetch('http://localhost:3000/words')
+    const data = await res.json()
+
+    current = data[0]
+
+    if(!current){
+      document.getElementById('word').innerText="目前没有可复习的单词"
+      return
+    }
+
+    document.getElementById('word').innerText=current.thai
+    document.getElementById('level').innerText="记忆等级："+current.level
+
+  }catch(e){
+    document.getElementById('status').innerText="后端未启动"
+  }
+}
+
+load()
+
+async function upload(){
+  const file = document.getElementById('file').files[0]
+
+  if(!file){
+    alert('请选择Excel')
+    return
+  }
+
+  const fd = new FormData()
+  fd.append('file', file)
+
+  await fetch('http://localhost:3000/import',{
+    method:'POST',
+    body:fd
+  })
+
+  alert('导入成功')
+  load()
+}
+
+function check(){
+  const val=document.getElementById('input').value
+
+  if(val===current.thai){
+    alert('正确')
+    review(true)
+  }else{
+    alert('错误：'+current.thai)
+    review(false)
+  }
+}
+
+function review(correct){
+  fetch('http://localhost:3000/review',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      id:current.id,
+      correct
+    })
+  }).then(load)
+}
+
+function play(){
+  if(current.audio){
+    new Audio('http://localhost:3000/'+current.audio).play()
+  }else{
+    alert('没有录音')
+  }
+}
+
+async function record(){
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+  const rec=new MediaRecorder(stream)
+  let data=[]
+
+  rec.ondataavailable=e=>data.push(e.data)
+
+  rec.onstop=async()=>{
+    const blob=new Blob(data)
+
+    const fd=new FormData()
+    fd.append('file',blob)
+    fd.append('id',current.id)
+
+    await fetch('http://localhost:3000/upload-audio',{
+      method:'POST',
+      body:fd
+    })
+
+    alert('录音已绑定')
+    load()
+  }
+
+  rec.start()
+  setTimeout(()=>rec.stop(),10000)
+}
+</script>
+
+</body>
+</html>
